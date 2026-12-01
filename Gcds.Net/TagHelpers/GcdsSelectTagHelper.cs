@@ -17,7 +17,6 @@ namespace Gcds.Net.TagHelpers
     {
         private const string ForAttributeName = "gcds-for";
         private const string ItemsAttributeName = "gcds-options";
-        private bool _allowMultiple;
         private ICollection<string>? _currentValues;
 
         /// <inheritdoc />
@@ -40,6 +39,45 @@ namespace Gcds.Net.TagHelpers
 
         [HtmlAttributeName(ItemsAttributeName)]
         public required IEnumerable<SelectListItem> Items { get; set; }
+
+        [HtmlAttributeName("label")]
+        public required string Label { get; set; }
+
+        [HtmlAttributeName("select-id")]
+        public required string SelectId { get; set; }
+
+        [HtmlAttributeName("autocomplete")]
+        public string? AutoComplete { get; set; }
+
+        [HtmlAttributeName("autofocus")]
+        public bool? AutoFocus { get; set; }
+
+        [HtmlAttributeName("default-value")]
+        public string? DefaultValue { get; set; }
+
+        [HtmlAttributeName("disabled")]
+        public bool? Disabled { get; set; }
+
+        [HtmlAttributeName("error-message")]
+        public string? ErrorMessage { get; set; }
+
+        [HtmlAttributeName("form")]
+        public string? Form { get; set; }
+
+        [HtmlAttributeName("hide-label")]
+        public bool? HideLabel { get; set; }
+
+        [HtmlAttributeName("hint")]
+        public string? Hint { get; set; }
+
+        [HtmlAttributeName("required")]
+        public bool? Required { get; set; }
+
+        [HtmlAttributeName("validate-on")]
+        public ValidateOn? ValidateOn { get; set; }
+
+        [HtmlAttributeName("value")]
+        public string? Value { get; set; }
 
         public override void Init(TagHelperContext context)
         {
@@ -68,10 +106,10 @@ namespace Gcds.Net.TagHelpers
             // Base allowMultiple on the instance or declared type of the expression to avoid a
             // "SelectExpressionNotEnumerable" InvalidOperationException during generation.
             // Metadata.IsEnumerableType is similar but does not take runtime type into account.
-            var realModelType = For.ModelExplorer.ModelType;
-            _allowMultiple = typeof(string) != realModelType &&
-                typeof(IEnumerable).IsAssignableFrom(realModelType);
-            _currentValues = Generator.GetCurrentValues(ViewContext, For.ModelExplorer, For.Name, _allowMultiple);
+            //var realModelType = For.ModelExplorer.ModelType;
+            //_allowMultiple = typeof(string) != realModelType &&
+            //    typeof(IEnumerable).IsAssignableFrom(realModelType);
+            _currentValues = Generator.GetCurrentValues(ViewContext, For.ModelExplorer, For.Name, false);
 
             // Whether or not (not being highly unlikely) we generate anything, could update contained <option/>
             // elements. Provide selected values for <option/> tag helpers.
@@ -81,6 +119,7 @@ namespace Gcds.Net.TagHelpers
 
         public override void Process(TagHelperContext context, TagHelperOutput output)
         {
+            bool setId = true;
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(output);
 
@@ -88,11 +127,76 @@ namespace Gcds.Net.TagHelpers
             // from a TagBuilder.
             if (Name != null)
             {
-                output.CopyHtmlAttribute(nameof(Name), context);
+                output.CopyHtmlAttribute("name", context);
+            }
+
+            if (Label != null)
+            {
+                output.CopyHtmlAttribute("label", context);
+            }
+
+            if (SelectId != null)
+            {
+                output.CopyHtmlAttribute("select-id", context);
+                setId = false;
+            }
+
+            if (AutoComplete != null) {
+                output.CopyHtmlAttribute("autocomplete", context);
+            }
+
+            if (AutoFocus != null)
+            {
+                output.CopyHtmlAttribute("autofocus", context);
+            }
+
+            if (DefaultValue != null)
+            {
+                output.CopyHtmlAttribute("default-value", context);
+            }
+
+            if (Disabled != null)
+            {
+                output.CopyHtmlAttribute("disabled", context);
+            }
+
+            if (ErrorMessage != null) {
+                output.CopyHtmlAttribute("error-message", context);
+            }
+
+            if (Form != null)
+            {
+                output.CopyHtmlAttribute("form", context);
+            }
+
+            if (HideLabel != null)
+            {
+                output.CopyHtmlAttribute("hide-label", context);
+            }
+
+            if (Hint != null)
+            {
+                output.CopyHtmlAttribute("hint", context);
+            }
+
+            if (Required != null)
+            {
+                output.CopyHtmlAttribute("required", context);
+            }
+
+            if (ValidateOn != null)
+            {
+                output.CopyHtmlAttribute("validate-on", context);
+            }
+
+            if (Value != null)
+            {
+                output.CopyHtmlAttribute("value", context);
             }
 
             // Ensure GenerateSelect() _never_ looks anything up in ViewData.
             IEnumerable<SelectListItem> items = Items ?? [];
+
 
             if (For == null)
             {
@@ -110,15 +214,15 @@ namespace Gcds.Net.TagHelpers
                 htmlAttributes.Add("name", Name);
             }
 
-            var tagBuilder = Generator.GenerateSelect(
+            var tagBuilder = Generator.GenerateGcdsSelect(
                 ViewContext,
                 For.ModelExplorer,
                 optionLabel: null,
                 expression: For.Name,
                 selectList: items,
                 currentValues: _currentValues,
-                allowMultiple: _allowMultiple,
-                htmlAttributes: htmlAttributes);
+                htmlAttributes: htmlAttributes,
+                setId: setId);
 
             if (tagBuilder != null)
             {

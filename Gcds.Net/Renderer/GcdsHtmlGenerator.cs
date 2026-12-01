@@ -140,15 +140,15 @@ namespace Gcds.Net.Renderer
         }
 
 
-        public override TagBuilder GenerateSelect(
+        public TagBuilder GenerateGcdsSelect(
             ViewContext viewContext,
             ModelExplorer modelExplorer,
             string? optionLabel,
             string expression,
             IEnumerable<SelectListItem> selectList,
             ICollection<string>? currentValues,
-            bool allowMultiple,
-            object htmlAttributes)
+            object htmlAttributes,
+            bool setId)
         {
             ArgumentNullException.ThrowIfNull(viewContext);
 
@@ -167,7 +167,7 @@ namespace Gcds.Net.Renderer
             }
 
             // If we got a null selectList, try to use ViewData to get the list of items.
-            selectList ??= GetSelectListItems(viewContext, expression);
+            //selectList ??= GetSelectListItems(viewContext, expression);
 
             modelExplorer ??= ExpressionMetadataProvider.FromStringExpression(expression, viewContext.ViewData, _metadataProvider);
 
@@ -177,16 +177,15 @@ namespace Gcds.Net.Renderer
             var tagBuilder = new TagBuilder("gcds-select");
             tagBuilder.InnerHtml.SetHtmlContent(listItemBuilder);
             tagBuilder.MergeAttributes(htmlAttributeDictionary!);
-            GcdsNameAndIdProvider.GenerateId(viewContext, tagBuilder, "select-id", fullName, IdAttributeDotReplacement);
+            if (setId)
+            {
+                GcdsNameAndIdProvider.GenerateId(viewContext, tagBuilder, "select-id", fullName, IdAttributeDotReplacement);
+            }
+            
             if (!string.IsNullOrEmpty(fullName))
             {
                 tagBuilder.MergeAttribute("name", fullName, replaceExisting: true);
             }
-
-            //if (allowMultiple)
-            //{
-            //    tagBuilder.MergeAttribute("multiple", "multiple");
-            //}
 
             if (currentValues != null)
             {
@@ -296,36 +295,36 @@ namespace Gcds.Net.Renderer
         }
 
 
-        private static IEnumerable<SelectListItem> GetSelectListItems(ViewContext viewContext, string expression)
-        {
-            ArgumentNullException.ThrowIfNull(viewContext);
+        //private static IEnumerable<SelectListItem> GetSelectListItems(ViewContext viewContext, string expression)
+        //{
+        //    ArgumentNullException.ThrowIfNull(viewContext);
 
-            // Method is called only if user did not pass a select list in. They must provide select list items in the
-            // ViewData dictionary and definitely not as the Model. (Even if the Model datatype were correct, a
-            // <select> element generated for a collection of SelectListItems would be useless.)
-            var value = viewContext.ViewData.Eval(expression);
+        //    // Method is called only if user did not pass a select list in. They must provide select list items in the
+        //    // ViewData dictionary and definitely not as the Model. (Even if the Model datatype were correct, a
+        //    // <select> element generated for a collection of SelectListItems would be useless.)
+        //    var value = viewContext.ViewData.Eval(expression);
 
-            // First check whether above evaluation was successful and did not match ViewData.Model.
-            if (value == null || value == viewContext.ViewData.Model)
-            {
-                throw new InvalidOperationException(ResourceFormat.FormatHtmlHelper_MissingSelectData(
-                    $"IEnumerable<{nameof(SelectListItem)}>",
-                    expression));
-                //throw new InvalidOperationException("Missing Select data.");
-            }
+        //    // First check whether above evaluation was successful and did not match ViewData.Model.
+        //    if (value == null || value == viewContext.ViewData.Model)
+        //    {
+        //        throw new InvalidOperationException(ResourceFormat.FormatHtmlHelper_MissingSelectData(
+        //            $"IEnumerable<{nameof(SelectListItem)}>",
+        //            expression));
+        //        //throw new InvalidOperationException("Missing Select data.");
+        //    }
 
-            // Second check the Eval() call returned a collection of SelectListItems.
-            if (value is not IEnumerable<SelectListItem> selectList)
-            {
-                throw new InvalidOperationException(ResourceFormat.FormatHtmlHelper_WrongSelectDataType(
-                    expression,
-                    value.GetType().FullName,
-                    $"IEnumerable<{nameof(SelectListItem)}>"));
-                //throw new InvalidOperationException("Wrong Select data type.");
-            }
+        //    // Second check the Eval() call returned a collection of SelectListItems.
+        //    if (value is not IEnumerable<SelectListItem> selectList)
+        //    {
+        //        throw new InvalidOperationException(ResourceFormat.FormatHtmlHelper_WrongSelectDataType(
+        //            expression,
+        //            value.GetType().FullName,
+        //            $"IEnumerable<{nameof(SelectListItem)}>"));
+        //        //throw new InvalidOperationException("Wrong Select data type.");
+        //    }
 
-            return selectList;
-        }
+        //    return selectList;
+        //}
 
 
 
@@ -615,125 +614,6 @@ namespace Gcds.Net.Renderer
             return Convert.ToString(viewContext.ViewData.Eval(key, format), CultureInfo.CurrentCulture)!;
         }
 
-        //private static IHtmlContent GenerateGroupsAndOptions(string optionLabel, IEnumerable<SelectListItem> selectList, ICollection<string> currentValues)
-        //{
-        //    if (selectList is not IList<SelectListItem> itemsList)
-        //    {
-        //        itemsList = selectList.ToList();
-        //    }
-
-        //    var count = itemsList.Count;
-        //    if (optionLabel != null)
-        //    {
-        //        count++;
-        //    }
-
-        //    // Short-circuit work below if there's nothing to add.
-        //    if (count == 0)
-        //    {
-        //        return HtmlString.Empty;
-        //    }
-
-        //    var listItemBuilder = new HtmlContentBuilder(count);
-
-        //    // Make optionLabel the first item that gets rendered.
-        //    if (optionLabel != null)
-        //    {
-        //        listItemBuilder.AppendLine(GenerateOption(
-        //            new SelectListItem()
-        //            {
-        //                Text = optionLabel,
-        //                Value = string.Empty,
-        //                Selected = false,
-        //            },
-        //            currentValues: null));
-        //    }
-
-        //    // Group items in the SelectList if requested.
-        //    // The worst case complexity of this algorithm is O(number of groups*n).
-        //    // If there aren't any groups, it is O(n) where n is number of items in the list.
-        //    var optionGenerated = new bool[itemsList.Count];
-        //    for (var i = 0; i < itemsList.Count; i++)
-        //    {
-        //        if (!optionGenerated[i])
-        //        {
-        //            var item = itemsList[i];
-        //            var optGroup = item.Group;
-        //            if (optGroup != null)
-        //            {
-        //                var groupBuilder = new TagBuilder("optgroup");
-        //                if (optGroup.Name != null)
-        //                {
-        //                    groupBuilder.MergeAttribute("label", optGroup.Name);
-        //                }
-
-        //                if (optGroup.Disabled)
-        //                {
-        //                    groupBuilder.MergeAttribute("disabled", "disabled");
-        //                }
-
-        //                groupBuilder.InnerHtml.AppendLine();
-
-        //                for (var j = i; j < itemsList.Count; j++)
-        //                {
-        //                    var groupItem = itemsList[j];
-
-        //                    if (!optionGenerated[j] &&
-        //                        object.ReferenceEquals(optGroup, groupItem.Group))
-        //                    {
-        //                        groupBuilder.InnerHtml.AppendLine(GenerateOption(groupItem, currentValues));
-        //                        optionGenerated[j] = true;
-        //                    }
-        //                }
-
-        //                listItemBuilder.AppendLine(groupBuilder);
-        //            }
-        //            else
-        //            {
-        //                listItemBuilder.AppendLine(GenerateOption(item, currentValues));
-        //                optionGenerated[i] = true;
-        //            }
-        //        }
-        //    }
-
-        //    return listItemBuilder;
-        //}
-
-        //private static IHtmlContent GenerateOption(SelectListItem item, ICollection<string>? currentValues)
-        //{
-        //    var selected = item.Selected;
-        //    if (currentValues != null)
-        //    {
-        //        var value = item.Value ?? item.Text;
-        //        selected = currentValues.Contains(value);
-        //    }
-
-        //    var tagBuilder = GenerateOption(item, item.Text, selected);
-        //    return tagBuilder;
-        //}
-
-        //internal static TagBuilder GenerateOption(SelectListItem item, string text, bool selected)
-        //{
-        //    var tagBuilder = new TagBuilder("option");
-        //    tagBuilder.InnerHtml.SetContent(text);
-
-        //    if (item.Value != null)
-        //    {
-        //        tagBuilder.Attributes["value"] = item.Value;
-        //    }
-
-        //    if (selected)
-        //    {
-        //        tagBuilder.Attributes["selected"] = "selected";
-        //    }
-
-        //    if (item.Disabled)
-        //    {
-        //        tagBuilder.Attributes["disabled"] = "disabled";
-        //    }
-
-        //    return tagBuilder;
-        //}
 
         private static IHtmlContent GenerateGroupsAndOptions(IEnumerable<SelectListItem> selectList)
         {
@@ -802,28 +682,28 @@ namespace Gcds.Net.Renderer
             return listItemBuilder;
         }
 
-        private static IHtmlContent GenerateOption(SelectListItem item)
-        {
-            var selected = item.Selected;
+        //private static IHtmlContent GenerateOption(SelectListItem item)
+        //{
+        //    //var selected = item.Selected;
 
-            var tagBuilder = GenerateOption(item, item.Text, selected);
-            return tagBuilder;
-        }
+        //    var tagBuilder = GenerateOption(item, item.Text);//, selected);
+        //    return tagBuilder;
+        //}
 
-        internal static TagBuilder GenerateOption(SelectListItem item, string text, bool selected)
+        internal static TagBuilder GenerateOption(SelectListItem item)//, string text)//, bool selected)
         {
             var tagBuilder = new TagBuilder("option");
-            tagBuilder.InnerHtml.SetContent(text);
+            tagBuilder.InnerHtml.SetContent(item.Text);
 
             if (item.Value != null)
             {
                 tagBuilder.Attributes["value"] = item.Value;
             }
 
-            if (selected)
-            {
-                tagBuilder.Attributes["selected"] = "selected";
-            }
+            //if (selected)
+            //{
+            //    tagBuilder.Attributes["selected"] = "selected";
+            //}
 
             if (item.Disabled)
             {
@@ -907,7 +787,7 @@ namespace Gcds.Net.Renderer
 
             var fullName = GcdsNameAndIdProvider.GetFullHtmlFieldName(viewContext, expression);
             var htmlAttributeDictionary = GetHtmlAttributeDictionaryOrNull(htmlAttributes);
-            if (!IsFullNameValid(fullName, htmlAttributeDictionary))
+            if (!IsFullNameValid(fullName, htmlAttributeDictionary!))
             {
                 throw new ArgumentException(
                     ResourceFormat.FormatHtmlGenerator_FieldNameCannotBeNullOrEmpty(
@@ -933,7 +813,7 @@ namespace Gcds.Net.Renderer
 
             var tagBuilder = new TagBuilder("gcds-textarea");
             GcdsNameAndIdProvider.GenerateId(viewContext, tagBuilder, "textarea-id", fullName, IdAttributeDotReplacement);
-            tagBuilder.MergeAttributes(htmlAttributeDictionary, replaceExisting: true);
+            tagBuilder.MergeAttributes(htmlAttributeDictionary!, replaceExisting: true);
             if (rows > 0)
             {
                 tagBuilder.MergeAttribute("rows", rows.ToString(CultureInfo.InvariantCulture), replaceExisting: true);
@@ -953,7 +833,7 @@ namespace Gcds.Net.Renderer
             }
 
             string? labelText = null;
-            if (htmlAttributeDictionary.TryGetValue("label", out var label))
+            if (htmlAttributeDictionary!.TryGetValue("label", out var label))
             {
                 labelText = label.ToString()!;
             }

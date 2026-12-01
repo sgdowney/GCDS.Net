@@ -24,8 +24,13 @@
             provinces.Add(new SelectListItem { Text = localizer["Saskatchewan"].Value, Value = "8" });
             provinces.Add(new SelectListItem { Text = localizer["Yukon"].Value, Value = "12" });
         }
-        <gcds-select default-value="@localizer["SelectDefault"].Value" gcds-for="ProvinceOfResidence" gcds-options="@provinces" form="inputForm" hint="@localizer["ResidenceHint"].Value"></gcds-select>
-        <gcds-select gcds-for="ProvinceOfWork" gcds-options="@provinces" form="inputForm" default-value="@localizer["SelectDefault"].Value" hint="@localizer["WorkHint"].Value"></gcds-select>
+        <gcds-select default-value="@localizer["SelectDefault"].Value" select-id="provofresidence" gcds-for="ProvinceOfResidence" gcds-options="@provinces" form="inputForm" hint="@localizer["ResidenceHint"].Value"></gcds-select>
+        <gcds-select gcds-for="ProvinceOfWork" gcds-options="@provinces" form="inputForm" default-value="@localizer["SelectDefault"].Value" hint="@localizer["WorkHint"].Value" hide-label="true" validate-on="ValidateOn.blur"></gcds-select>
+        <gcds-select gcds-for="Option" form="inputForm" default-value="Select an option">
+            <option value="Option 1">Option 1</option>
+            <option value="Option 2">Option 2</option>
+            <option value="Option 3">Option 3</option>
+        </gcds-select>
         <gcds-button button-id="submitButton" value="Continue" type="submit">
             @localizer["ContinueButtonLabel"]
         </gcds-button>

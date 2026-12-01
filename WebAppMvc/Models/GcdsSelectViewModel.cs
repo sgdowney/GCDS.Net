@@ -12,5 +12,9 @@ namespace WebAppMvc.Models
         [Display(Name = "Province of Work")]
         public string? ProvinceOfWork { get; set; }
 
+        [Required]
+        [Display(Name = "Options")]
+        public string? Option { get; set; }
+
     }
 }
