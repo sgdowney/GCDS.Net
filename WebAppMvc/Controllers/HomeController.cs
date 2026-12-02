@@ -161,7 +161,7 @@ namespace WebAppMvc.Controllers
         public IActionResult GcdsDateInputDemo()
         {
             ConfigureCompactFooter();
-            GcdsDateInputViewModel model = new() { FullDateIsoValuePreFilled = DateTime.Today.ToString("yyyy-MM-dd"), FullDateValuePreFilled = DateTime.Today.ToString("yyyy-MM-dd"), YearMonthValuePreFilled = DateTime.Today.ToString("yyyy-MM") };
+            GcdsDateInputViewModel model = new() { FullDateIsoValuePreFilled = DateTime.Today.ToString("yyyy-MM-dd"), FullDateValuePreFilled = DateOnly.FromDateTime(DateTime.Today), YearMonthValuePreFilled = DateTime.Today.ToString("yyyy-MM") };
             return View(model);
         }
 

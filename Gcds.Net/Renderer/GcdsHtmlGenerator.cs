@@ -70,7 +70,14 @@ namespace Gcds.Net.Renderer
 
             if (!IsFullNameValid(fullName, htmlAttributes))
             {
-                throw new ArgumentException("Name is not valid.");
+                throw new ArgumentException(
+    ResourceFormat.FormatHtmlGenerator_FieldNameCannotBeNullOrEmpty(
+        typeof(IHtmlHelper).FullName,
+        nameof(IHtmlHelper.Editor),
+        typeof(IHtmlHelper<>).FullName,
+        nameof(IHtmlHelper<object>.EditorFor),
+        "htmlFieldName"),
+    nameof(expression));
             }
 
             var inputTypeString = GetInputTypeString(inputType);
@@ -717,7 +724,7 @@ namespace Gcds.Net.Renderer
             return tagBuilder;
         }
 
-        public TagBuilder GenerateDateInput(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object value, IDictionary<string, object> htmlAttributes)
+        public TagBuilder GenerateGcdsDateInput(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object value, IDictionary<string, object> htmlAttributes)
         {
             ArgumentNullException.ThrowIfNull(viewContext, nameof(viewContext));
 
@@ -725,7 +732,14 @@ namespace Gcds.Net.Renderer
 
             if (!IsFullNameValid(fullName, htmlAttributes))
             {
-                throw new ArgumentException("Name is not valid.");
+                throw new ArgumentException(
+                    ResourceFormat.FormatHtmlGenerator_FieldNameCannotBeNullOrEmpty(
+                        typeof(IHtmlHelper).FullName,
+                        nameof(IHtmlHelper.Editor),
+                        typeof(IHtmlHelper<>).FullName,
+                        nameof(IHtmlHelper<object>.EditorFor),
+                        "htmlFieldName"),
+                    nameof(expression));
             }
 
             var tagBuilder = new TagBuilder("gcds-date-input");

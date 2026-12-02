@@ -10,7 +10,7 @@ namespace WebAppMvc.Models
 
         [Required]
         [Display(Name = "Full date prefill")]
-        public required string FullDateValuePreFilled { get; set; }
+        public required DateOnly FullDateValuePreFilled { get; set; }
 
         [Required]
         [Display(Name = "Year and month")]
