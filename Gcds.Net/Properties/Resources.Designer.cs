@@ -88,6 +88,15 @@ namespace Gcds.Net.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The parameter &apos;{0}&apos; must evaluate to an IEnumerable when multiple selection is allowed..
+        /// </summary>
+        internal static string HtmlHelper_SelectExpressionNotEnumerable {
+            get {
+                return ResourceManager.GetString("HtmlHelper_SelectExpressionNotEnumerable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The value must be greater than or equal to zero..
         /// </summary>
         internal static string HtmlHelper_TextAreaParameterOutOfRange {

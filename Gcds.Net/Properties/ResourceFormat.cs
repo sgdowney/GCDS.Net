@@ -38,5 +38,10 @@ namespace Gcds.Net.Properties
         {
             return string.Format(Resources.TagHelpers_NoProvidedMetadata, tagName, forAttributeName, providerName, forName);
         }
+
+        public static string FormatHtmlHelper_SelectExpressionNotEnumerable(string expression)
+        {
+            return string.Format(Resources.HtmlHelper_SelectExpressionNotEnumerable, expression);
+        }
     }
 }

@@ -1,5 +1,4 @@
-﻿using Gcds.Net.Models;
-using Gcds.Net.Properties;
+﻿using Gcds.Net.Properties;
 
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Html;
@@ -12,54 +11,58 @@ using Microsoft.Extensions.Options;
 
 using System.Collections;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Text.Encodings.Web;
+using InputType = Gcds.Net.TagHelpers.InputType;
 
 namespace Gcds.Net.Renderer
 {
-    public class GcdsHtmlGenerator(IAntiforgery antiforgery, IOptions<MvcViewOptions> optionsAccessor, IModelMetadataProvider metadataProvider, IUrlHelperFactory urlHelperFactory, HtmlEncoder htmlEncoder, ValidationHtmlAttributeProvider validationAttributeProvider) : DefaultHtmlGenerator(antiforgery, optionsAccessor, metadataProvider, urlHelperFactory, htmlEncoder, validationAttributeProvider), IHtmlGenerator, IGcdsHtmlGenerator
+    //public class GcdsHtmlGenerator(IAntiforgery antiforgery, IOptions<MvcViewOptions> optionsAccessor, IModelMetadataProvider metadataProvider, IUrlHelperFactory urlHelperFactory, HtmlEncoder htmlEncoder, ValidationHtmlAttributeProvider validationAttributeProvider) : DefaultHtmlGenerator(antiforgery, optionsAccessor, metadataProvider, urlHelperFactory, htmlEncoder, validationAttributeProvider), IHtmlGenerator, IGcdsHtmlGenerator
+    public class GcdsHtmlGenerator(IOptions<MvcViewOptions> optionsAccessor, IModelMetadataProvider metadataProvider, ValidationHtmlAttributeProvider validationAttributeProvider) :  IGcdsHtmlGenerator
     {
         private readonly IModelMetadataProvider _metadataProvider = metadataProvider;
         private readonly FormInputRenderMode _formInputRenderMode = optionsAccessor.Value.HtmlHelperOptions.FormInputRenderMode;
+        private readonly ValidationHtmlAttributeProvider _validationAttributeProvider = validationAttributeProvider;
+        private static readonly MethodInfo ConvertEnumFromStringMethod = typeof(GcdsHtmlGenerator).GetTypeInfo().GetDeclaredMethod(nameof(ConvertEnumFromString))!;
 
-        public override TagBuilder GenerateTextBox(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object value, string? format, object htmlAttributes)
+        public string IdAttributeDotReplacement { get; } = optionsAccessor.Value.HtmlHelperOptions.IdAttributeDotReplacement;
+
+        public TagBuilder GenerateGcdsTextBox(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object value, bool setId, InputType inputType, object htmlAttributes)
         {
             ArgumentNullException.ThrowIfNull(viewContext, nameof(viewContext));
 
             var htmlAttributeDictionary = GetHtmlAttributeDictionaryOrNull(htmlAttributes);
 
-            TagBuilder tagBuilder = GenerateGcdsInput(viewContext, InputTypeEnum.text, modelExplorer, expression, value, useViewData: (modelExplorer == null && value == null),
-            isChecked: false,
-            setId: true,
+            TagBuilder tagBuilder = GenerateGcdsInput(viewContext, inputType, modelExplorer, expression, value, useViewData: (modelExplorer == null && value == null),
+            setId: setId,
             isExplicitValue: true,
-            format: format,
             htmlAttributes: htmlAttributeDictionary!);
             return tagBuilder;
 
         }
 
-        public override TagBuilder GeneratePassword(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object? value, object htmlAttributes)
+        public TagBuilder GenerateGcdsPassword(ViewContext viewContext, ModelExplorer modelExplorer, string expression, bool setId, object htmlAttributes)
         {
             ArgumentNullException.ThrowIfNull(viewContext);
 
             var htmlAttributeDictionary = GetHtmlAttributeDictionaryOrNull(htmlAttributes);
             return GenerateGcdsInput(
                 viewContext,
-                InputTypeEnum.password,
+                InputType.password,
                 modelExplorer,
                 expression,
-                value,
+                null,
                 useViewData: false,
-                isChecked: false,
-                setId: true,
+                setId: setId,
                 isExplicitValue: true,
-                format: null,
                 htmlAttributes: htmlAttributeDictionary!);
         }
 
 
-        protected virtual TagBuilder GenerateGcdsInput(ViewContext viewContext, InputTypeEnum inputType, ModelExplorer modelExplorer, string expression, object? value, bool useViewData, bool isChecked, bool setId, bool isExplicitValue, string? format, IDictionary<string, object> htmlAttributes)
+        protected virtual TagBuilder GenerateGcdsInput(ViewContext viewContext, InputType inputType, ModelExplorer modelExplorer, string expression, object? value, bool useViewData, bool setId, bool isExplicitValue, IDictionary<string, object> htmlAttributes)
         {
             ArgumentNullException.ThrowIfNull(viewContext, nameof(viewContext));
 
@@ -80,23 +83,23 @@ namespace Gcds.Net.Renderer
             {
                 tagBuilder.MergeAttribute("name", fullName, replaceExisting: true);
             }
-            var suppliedTypeString = tagBuilder.Attributes["type"];
+            //var suppliedTypeString = tagBuilder.Attributes["type"];
 
-            CultureInfo culture;
-            if (ShouldUseInvariantFormattingForInputType(suppliedTypeString!, viewContext.Html5DateRenderingMode))
-            {
-                culture = CultureInfo.InvariantCulture;
-            }
-            else
-            {
-                culture = CultureInfo.CurrentCulture;
-            }
+            CultureInfo culture = CultureInfo.CurrentCulture;
+            //if (ShouldUseInvariantFormattingForInputType(suppliedTypeString!, viewContext.Html5DateRenderingMode))
+            //{
+            //    culture = CultureInfo.InvariantCulture;
+            //}
+            //else
+            //{
+            //    culture = CultureInfo.CurrentCulture;
+            //}
 
-            var valueParameter = FormatValue(value, format!, culture);
+            var valueParameter = FormatValue(value, culture);
 
             switch (inputType)
             {
-                case InputTypeEnum.password:
+                case InputType.password:
                     if (value != null)
                     {
                         tagBuilder.MergeAttribute("value", valueParameter, isExplicitValue);
@@ -104,11 +107,11 @@ namespace Gcds.Net.Renderer
 
                     break;
 
-                case InputTypeEnum.text:
+                case InputType.text:
                 default:
 
                     string? attributeValue = GetModelStateValue(viewContext, fullName, typeof(string)) as string;
-                    attributeValue ??= useViewData ? EvalString(viewContext, expression, format!) : valueParameter;
+                    attributeValue ??= useViewData ? EvalString(viewContext, expression) : valueParameter;
                     if (!string.IsNullOrWhiteSpace(attributeValue))
                     {
                         tagBuilder.MergeAttribute("value", attributeValue, replaceExisting: isExplicitValue);
@@ -372,17 +375,17 @@ namespace Gcds.Net.Renderer
             return true;
         }
 
-        private static string GetInputTypeString(InputTypeEnum inputType)
+        private static string GetInputTypeString(InputType inputType)
         {
             return inputType switch
             {
-                InputTypeEnum.email => "email",
-                InputTypeEnum.number => "number",
-                InputTypeEnum.password => "password",
-                InputTypeEnum.search => "search",
-                InputTypeEnum.tel => "tel",
-                InputTypeEnum.url => "url",
-                InputTypeEnum.text => "text",
+                InputType.email => "email",
+                InputType.number => "number",
+                InputType.password => "password",
+                InputType.search => "search",
+                InputType.tel => "tel",
+                InputType.url => "url",
+                InputType.text => "text",
                 _ => "text",
             };
         }
@@ -408,53 +411,54 @@ namespace Gcds.Net.Renderer
         }
 
 
-        private bool ShouldUseInvariantFormattingForInputType(string inputType, Html5DateRenderingMode dateRenderingMode)
-        {
-            if (_formInputRenderMode == FormInputRenderMode.DetectCultureFromInputType)
-            {
-                var isNumberInput =
-                    string.Equals(inputType, "number", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(inputType, "range", StringComparison.OrdinalIgnoreCase);
+        //private bool ShouldUseInvariantFormattingForInputType(string inputType, Html5DateRenderingMode dateRenderingMode)
+        //{
+        //    if (_formInputRenderMode == FormInputRenderMode.DetectCultureFromInputType)
+        //    {
+        //        var isNumberInput =
+        //            string.Equals(inputType, "number", StringComparison.OrdinalIgnoreCase) ||
+        //            string.Equals(inputType, "range", StringComparison.OrdinalIgnoreCase);
 
-                if (isNumberInput)
-                {
-                    return true;
-                }
+        //        if (isNumberInput)
+        //        {
+        //            return true;
+        //        }
 
-                if (dateRenderingMode != Html5DateRenderingMode.CurrentCulture)
-                {
-                    var isDateInput =
-                        string.Equals(inputType, "date", StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(inputType, "datetime-local", StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(inputType, "month", StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(inputType, "time", StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(inputType, "week", StringComparison.OrdinalIgnoreCase);
+        //        if (dateRenderingMode != Html5DateRenderingMode.CurrentCulture)
+        //        {
+        //            var isDateInput =
+        //                string.Equals(inputType, "date", StringComparison.OrdinalIgnoreCase) ||
+        //                string.Equals(inputType, "datetime-local", StringComparison.OrdinalIgnoreCase) ||
+        //                string.Equals(inputType, "month", StringComparison.OrdinalIgnoreCase) ||
+        //                string.Equals(inputType, "time", StringComparison.OrdinalIgnoreCase) ||
+        //                string.Equals(inputType, "week", StringComparison.OrdinalIgnoreCase);
 
-                    if (isDateInput)
-                    {
-                        return true;
-                    }
-                }
-            }
+        //            if (isDateInput)
+        //            {
+        //                return true;
+        //            }
+        //        }
+        //    }
 
-            return false;
-        }
+        //    return false;
+        //}
 
-        private static string FormatValue(object? value, string format, IFormatProvider formatProvider)
+        private static string FormatValue(object? value, IFormatProvider formatProvider)
         {
             if (value == null)
             {
                 return string.Empty;
             }
 
-            if (string.IsNullOrEmpty(format))
-            {
-                return Convert.ToString(value, formatProvider)!;
-            }
-            else
-            {
-                return string.Format(formatProvider, format, value);
-            }
+            return Convert.ToString(value, formatProvider)!;
+            //if (string.IsNullOrEmpty(format))
+            //{
+            //    return Convert.ToString(value, formatProvider)!;
+            //}
+            //else
+            //{
+            //    return string.Format(formatProvider, format, value);
+            //}
 
         }
 
@@ -609,13 +613,13 @@ namespace Gcds.Net.Renderer
             return Nullable.GetUnderlyingType(destinationType) ?? destinationType;
         }
 
-        internal static string EvalString(ViewContext viewContext, string key, string format)
+        internal static string EvalString(ViewContext viewContext, string key)
         {
-            return Convert.ToString(viewContext.ViewData.Eval(key, format), CultureInfo.CurrentCulture)!;
+            return Convert.ToString(viewContext.ViewData.Eval(key), CultureInfo.CurrentCulture)!;
         }
 
 
-        private static IHtmlContent GenerateGroupsAndOptions(IEnumerable<SelectListItem> selectList)
+        public IHtmlContent GenerateGroupsAndOptions(IEnumerable<SelectListItem> selectList)
         {
             if (selectList is not IList<SelectListItem> itemsList)
             {
@@ -732,22 +736,21 @@ namespace Gcds.Net.Renderer
                 tagBuilder.MergeAttribute("name", fullName, replaceExisting: true);
             }
 
-            CultureInfo culture;
-            if (ShouldUseInvariantFormattingForInputType("text", viewContext.Html5DateRenderingMode))
-            {
-                culture = CultureInfo.InvariantCulture;
-            }
-            else
-            {
-                culture = CultureInfo.CurrentCulture;
-            }
+            CultureInfo culture = CultureInfo.CurrentCulture;
+            //if (ShouldUseInvariantFormattingForInputType("text", viewContext.Html5DateRenderingMode))
+            //{
+            //    culture = CultureInfo.InvariantCulture;
+            //}
+            //else
+            //{
+            //    culture = CultureInfo.CurrentCulture;
+            //}
             bool useViewData = false;
-            string format = "";
             bool isExplicitValue = true;
-            var valueParameter = FormatValue(value, format, culture);
+            var valueParameter = FormatValue(value, culture);
 
             string? attributeValue = GetModelStateValue(viewContext, fullName, typeof(string)) as string;
-            attributeValue ??= useViewData ? EvalString(viewContext, expression, format!) : valueParameter;
+            attributeValue ??= useViewData ? EvalString(viewContext, expression) : valueParameter;
             if (!string.IsNullOrWhiteSpace(attributeValue))
             {
                 tagBuilder.MergeAttribute("value", attributeValue, replaceExisting: isExplicitValue);
@@ -769,7 +772,7 @@ namespace Gcds.Net.Renderer
             return tagBuilder;
         }
 
-        public override TagBuilder GenerateTextArea(ViewContext viewContext, ModelExplorer modelExplorer, string expression, int rows, int columns, object htmlAttributes)
+        public TagBuilder GenerateTextArea(ViewContext viewContext, ModelExplorer modelExplorer, string expression, int rows, int columns, object htmlAttributes)
         {
             ArgumentNullException.ThrowIfNull(viewContext);
 
@@ -852,6 +855,181 @@ namespace Gcds.Net.Renderer
                 tagBuilder.Attributes.Add("value", value);
             }
             return tagBuilder;
+        }
+
+        /// <summary>
+        /// Adds validation attributes to the <paramref name="tagBuilder" /> if client validation
+        /// is enabled.
+        /// </summary>
+        /// <param name="viewContext">A <see cref="ViewContext"/> instance for the current scope.</param>
+        /// <param name="tagBuilder">A <see cref="TagBuilder"/> instance.</param>
+        /// <param name="modelExplorer">The <see cref="ModelExplorer"/> for the <paramref name="expression"/>.</param>
+        /// <param name="expression">Expression name, relative to the current model.</param>
+        protected virtual void AddValidationAttributes(
+            ViewContext viewContext,
+            TagBuilder tagBuilder,
+            ModelExplorer modelExplorer,
+            string expression)
+        {
+            modelExplorer ??= ExpressionMetadataProvider.FromStringExpression(
+                expression,
+                viewContext.ViewData,
+                _metadataProvider);
+
+            _validationAttributeProvider.AddAndTrackValidationAttributes(
+                viewContext,
+                modelExplorer,
+                expression,
+                tagBuilder.Attributes);
+        }
+
+
+        public virtual ICollection<string>? GetCurrentValues(ViewContext viewContext, ModelExplorer modelExplorer, string expression, bool allowMultiple)
+        {
+            ArgumentNullException.ThrowIfNull(viewContext);
+
+            var fullName = GcdsNameAndIdProvider.GetFullHtmlFieldName(viewContext, expression);
+            var type = allowMultiple ? typeof(string[]) : typeof(string);
+            var rawValue = GetModelStateValue(viewContext, fullName, type);
+
+            // If ModelState did not contain a current value, fall back to ViewData- or ModelExplorer-supplied value.
+            if (rawValue == null)
+            {
+                if (modelExplorer == null)
+                {
+                    // Html.DropDownList() and Html.ListBox() helper case.
+                    rawValue = viewContext.ViewData.Eval(expression);
+                    if (rawValue is IEnumerable<SelectListItem>)
+                    {
+                        // This ViewData item contains the fallback selectList collection for GenerateSelect().
+                        // Do not try to use this collection.
+                        rawValue = null;
+                    }
+                }
+                else
+                {
+                    // <select/>, Html.DropDownListFor() and Html.ListBoxFor() helper case. Do not use ViewData.
+                    rawValue = modelExplorer.Model;
+                }
+
+                if (rawValue == null)
+                {
+                    return null;
+                }
+            }
+
+            // Convert raw value to a collection.
+            IEnumerable? rawValues;
+            if (allowMultiple)
+            {
+                rawValues = rawValue as IEnumerable;
+                if (rawValues == null || rawValues is string)
+                {
+                    throw new InvalidOperationException(
+                        ResourceFormat.FormatHtmlHelper_SelectExpressionNotEnumerable(nameof(expression)));
+                }
+            }
+            else
+            {
+                rawValues = new[] { rawValue };
+            }
+
+            modelExplorer ??= ExpressionMetadataProvider.FromStringExpression(expression, viewContext.ViewData, _metadataProvider);
+            var metadata = modelExplorer.Metadata;
+            if (allowMultiple && metadata.IsEnumerableType)
+            {
+                metadata = metadata.ElementMetadata;
+            }
+
+            var enumNames = metadata!.EnumNamesAndValues;
+            var isTargetEnum = metadata.IsEnum;
+
+            // Logic below assumes isTargetEnum and enumNames are consistent. Confirm that expectation is met.
+            Debug.Assert(isTargetEnum ^ enumNames == null);
+
+            var innerType = metadata.UnderlyingOrModelType;
+
+            // Convert raw value collection to strings.
+            var currentValues = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var value in rawValues)
+            {
+                // Add original or converted string.
+                var stringValue = (value as string) ?? Convert.ToString(value, CultureInfo.CurrentCulture);
+
+                // Do not add simple names of enum properties here because whitespace isn't relevant for their binding.
+                // Will add matching names just below.
+                if (enumNames == null || !enumNames.ContainsKey(stringValue!.Trim()))
+                {
+                    currentValues.Add(stringValue!);
+                }
+
+                // Remainder handles isEnum cases. Convert.ToString() returns field names for enum values but select
+                // list may (well, should) contain integer values.
+                var enumValue = value as Enum;
+                if (isTargetEnum && enumValue == null && value != null)
+                {
+                    var valueType = value.GetType();
+                    if (typeof(long).IsAssignableFrom(valueType) || typeof(ulong).IsAssignableFrom(valueType))
+                    {
+                        // E.g. user added an int to a ViewData entry and called a string-based HTML helper.
+                        enumValue = ConvertEnumFromInteger(value, innerType);
+                    }
+                    else if (!string.IsNullOrEmpty(stringValue))
+                    {
+                        // E.g. got a string from ModelState.
+                        var methodInfo = ConvertEnumFromStringMethod.MakeGenericMethod(innerType);
+                        enumValue = (Enum)methodInfo.Invoke(obj: null, parameters: [stringValue])!;
+                    }
+                }
+
+                if (enumValue != null)
+                {
+                    // Add integer value.
+                    var integerString = enumValue.ToString("d");
+                    currentValues.Add(integerString);
+
+                    // isTargetEnum may be false when raw value has a different type than the target e.g. ViewData
+                    // contains enum values and property has type int or string.
+                    if (isTargetEnum)
+                    {
+                        // Add all simple names for this value.
+                        var matchingNames = enumNames!
+                            .Where(kvp => string.Equals(integerString, kvp.Value, StringComparison.Ordinal))
+                            .Select(kvp => kvp.Key);
+                        foreach (var name in matchingNames)
+                        {
+                            currentValues.Add(name);
+                        }
+                    }
+                }
+            }
+
+            return currentValues;
+        }
+
+        private static object? ConvertEnumFromString<TEnum>(string value) where TEnum : struct
+        {
+            if (Enum.TryParse(value, out TEnum enumValue))
+            {
+                return enumValue;
+            }
+
+            // Do not return default(TEnum) when parse was unsuccessful.
+            return null;
+        }
+
+        private static Enum? ConvertEnumFromInteger(object value, Type targetType)
+        {
+            try
+            {
+                return (Enum)Enum.ToObject(targetType, value);
+            }
+            catch (Exception exception)
+            when (exception is FormatException || exception.InnerException is FormatException)
+            {
+                // The integer was too large for this enum type.
+                return null;
+            }
         }
 
     }

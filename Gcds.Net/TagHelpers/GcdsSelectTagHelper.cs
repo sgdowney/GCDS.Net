@@ -200,7 +200,7 @@ namespace Gcds.Net.TagHelpers
 
             if (For == null)
             {
-                var options = Generator.GenerateGroupsAndOptions(optionLabel: null, selectList: items);
+                var options = Generator.GenerateGroupsAndOptions(selectList: items);
                 output.PostContent.AppendHtml(options);
                 return;
             }
