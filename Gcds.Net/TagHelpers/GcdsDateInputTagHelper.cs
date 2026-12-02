@@ -33,6 +33,39 @@ namespace Gcds.Net.TagHelpers
 
         public string? Name { get; set; }
 
+        [HtmlAttributeName("legend")]
+        public string? Legend { get; set; }
+
+        [HtmlAttributeName("autofocus")]
+        public bool Autofocus { get; set; }
+
+        [HtmlAttributeName("disabled")]
+        public bool Disabled { get; set; }
+
+        [HtmlAttributeName("error-message")]
+        public string? ErrorMessage { get; set; }
+
+        [HtmlAttributeName("form")]
+        public string? Form { get; set; }
+
+        [HtmlAttributeName("hint")]
+        public string? Hint { get; set; }
+
+        [HtmlAttributeName("max")]
+        public string? Max { get; set; }
+
+        [HtmlAttributeName("min")]
+        public string? Min { get; set; }
+
+        [HtmlAttributeName("required")]
+        public bool Required { get; set; }
+
+        [HtmlAttributeName("validate-on")]
+        public ValidateOn? ValidateOn { get; set; }
+
+        [HtmlAttributeName("value")]
+        public string? Value { get; set; }
+
         public override void Process(TagHelperContext context, TagHelperOutput output)
         {
             ArgumentNullException.ThrowIfNull(context);
@@ -57,6 +90,67 @@ namespace Gcds.Net.TagHelpers
                 default:
                     throw new ArgumentOutOfRangeException(FormatAttributeName, Format, null);
             }
+
+            if (Legend != null)
+            {
+                output.Attributes.SetAttribute("legend", Legend);
+            }   
+
+            if (Name != null)
+            {
+                output.Attributes.SetAttribute("name", Name);
+            }
+
+            if (Autofocus)
+            {
+                output.CopyHtmlAttribute("autofocus", context);
+            }
+
+            if (Disabled)
+            {
+                output.CopyHtmlAttribute("disabled", context);
+            }
+
+            if (ErrorMessage != null)
+            {
+                output.Attributes.SetAttribute("error-message", ErrorMessage);
+            }
+
+            if (Form != null)
+            {
+                output.Attributes.SetAttribute("form", Form);
+            }
+
+            if (Hint != null)
+            {
+                output.Attributes.SetAttribute("hint", Hint);
+            }
+
+            if (Max != null)
+            {
+                output.Attributes.SetAttribute("max", Max);
+            }
+
+            if (Min != null)
+            {
+                output.Attributes.SetAttribute("min", Min);
+            }
+
+            if (Required)
+            {
+                output.CopyHtmlAttribute("required", context);
+            }
+
+            if (ValidateOn != null)
+            {
+                output.Attributes.SetAttribute("validate-on", ValidateOn.ToString());
+            }
+
+            if (Value != null)
+            {
+                output.Attributes.SetAttribute("value", Value);
+            }
+
             var metadata = For.Metadata;
             var modelExplorer = For.ModelExplorer;
             if (metadata == null)
@@ -80,7 +174,7 @@ namespace Gcds.Net.TagHelpers
             {
                 htmlAttributes.Add("name", For.Name);
             }
-            TagBuilder tagBuilder = Generator.GenerateDateInput(
+            TagBuilder tagBuilder = Generator.GenerateGcdsDateInput(
                 ViewContext,
                 modelExplorer,
                 For.Name,
