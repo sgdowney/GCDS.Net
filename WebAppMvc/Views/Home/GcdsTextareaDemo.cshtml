@@ -8,7 +8,7 @@
 <section class="mt-300">
     <form method="post" id="inputForm" name="inputForm" novalidate>
         <gcds-error-summary heading="@sharedResource["ErrorSummaryHeading"]"></gcds-error-summary>
-        <gcds-textarea gcds-for="Description" hint="@localizer["DescriptionHint"].Value" form="inputForm" rows="4"></gcds-textarea>
+        <gcds-textarea gcds-for="Description" hint="@localizer["DescriptionHint"].Value" form="inputForm" rows="4" hide-limit="true"></gcds-textarea>
         <gcds-textarea gcds-for="Comments" form="inputForm" cols="30"></gcds-textarea>
         <gcds-button button-id="submitButton" value="Continue" type="submit">
             @localizer["ContinueButtonLabel"]

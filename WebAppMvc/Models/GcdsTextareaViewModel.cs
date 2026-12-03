@@ -11,6 +11,7 @@ namespace WebAppMvc.Models
 
         [Required]
         [Display(Name = "Comments")]
+        [Length(10, 250)]
         public string? Comments { get; set; }
     }
 }
