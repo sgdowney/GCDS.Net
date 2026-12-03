@@ -194,7 +194,7 @@ namespace Gcds.Net.TagHelpers
                 htmlAttributes.Add("name", For.Name);
             }
             TagBuilder tagBuilder;
-            tagBuilder = Generator.GenerateGcdsTextArea(ViewContext, modelExplorer, For.Name, Rows, Cols, htmlAttributes);
+            tagBuilder = Generator.GenerateGcdsTextArea(ViewContext, modelExplorer, For.Name, Rows, Cols, setId, htmlAttributes);
             if (tagBuilder != null)
             {
                 //if (tagBuilder.Attributes.TryGetValue("required", out _))

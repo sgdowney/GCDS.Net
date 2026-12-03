@@ -711,7 +711,7 @@ namespace Gcds.Net.Renderer
             return tagBuilder;
         }
 
-        public TagBuilder GenerateGcdsTextArea(ViewContext viewContext, ModelExplorer modelExplorer, string expression, int? rows, int? columns, object htmlAttributes)
+        public TagBuilder GenerateGcdsTextArea(ViewContext viewContext, ModelExplorer modelExplorer, string expression, int? rows, int? columns, bool setId, object htmlAttributes)
         {
             ArgumentNullException.ThrowIfNull(viewContext);
 
@@ -754,7 +754,11 @@ namespace Gcds.Net.Renderer
             }
 
             var tagBuilder = new TagBuilder("gcds-textarea");
-            GcdsNameAndIdProvider.GenerateId(viewContext, tagBuilder, "textarea-id", fullName, IdAttributeDotReplacement);
+            if (setId)
+            {
+                GcdsNameAndIdProvider.GenerateId(viewContext, tagBuilder, "textarea-id", fullName, IdAttributeDotReplacement);
+            }
+            
             tagBuilder.MergeAttributes(htmlAttributeDictionary!, replaceExisting: true);
             if (rows > 0)
             {
