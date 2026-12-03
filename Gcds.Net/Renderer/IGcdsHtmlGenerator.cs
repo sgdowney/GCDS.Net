@@ -12,7 +12,7 @@ namespace Gcds.Net.Renderer
         TagBuilder GenerateGcdsSelect(ViewContext viewContext, ModelExplorer modelExplorer, string? optionLabel, string expression, IEnumerable<SelectListItem> selectList, ICollection<string>? currentValues, object htmlAttributes, bool setId);
         TagBuilder GenerateGcdsTextBox(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object value, bool setId, TagHelpers.InputType inputType, object htmlAttributes);
         TagBuilder GenerateGcdsDateInput(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object value, IDictionary<string, object> htmlAttributes);
-        TagBuilder GenerateTextArea(ViewContext viewContext, ModelExplorer modelExplorer, string expression, int rows, int columns, object htmlAttributes);
+        TagBuilder GenerateGcdsTextArea(ViewContext viewContext, ModelExplorer modelExplorer, string expression, int? rows, int? columns, object htmlAttributes);
         /// <summary>
         /// Generates &lt;optgroup&gt; and &lt;option&gt; elements.
         /// </summary>

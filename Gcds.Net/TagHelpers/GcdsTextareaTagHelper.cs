@@ -30,18 +30,142 @@ namespace Gcds.Net.TagHelpers
 
         public string? Name { get; set; }
 
-        public int Rows { get; set; }
+        public int? Rows { get; set; }
 
-        public int Cols { get; set; }
+        public int? Cols { get; set; }
+
+        [HtmlAttributeName("label")]
+        public string? Label { get; set; }
+
+        [HtmlAttributeName("textarea-id")]
+        public string? TextareaId { get; set; }
+
+        [HtmlAttributeName("autofocus")]
+        public bool Autofocus { get; set; }
+
+        [HtmlAttributeName("disabled")]
+        public bool Disabled { get; set; }
+
+        [HtmlAttributeName("error-message")]
+        public string? ErrorMessage { get; set; }
+
+        [HtmlAttributeName("hide-label")]
+        public bool HideLabel { get; set; }
+
+        [HtmlAttributeName("hide-limit")]
+        public bool HideLimit { get; set; }
+
+        [HtmlAttributeName("hint")]
+        public string? Hint { get; set; }
+
+        [HtmlAttributeName("maxlength")]
+        public int? MaxLength { get; set; }
+
+        [HtmlAttributeName("minlength")]
+        public int? MinLength { get; set; }
+
+        [HtmlAttributeName("required")]
+        public bool Required { get; set; }
+
+        [HtmlAttributeName("validate-on")]
+        public ValidateOn? ValidateOn { get; set; }
+
+        [HtmlAttributeName("value")]
+        public string? Value { get; set; }
+
+        [HtmlAttributeName("form")]
+        public string? Form { get; set; }
 
         public override void Process(TagHelperContext context, TagHelperOutput output)
         {
+            bool setId = true;
+
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(output);
 
             if (Name != null)
             {
                 output.CopyHtmlAttribute("name", context);
+            }
+
+            if (Label != null)
+            {
+                output.CopyHtmlAttribute("label", context);
+            }
+
+            if (TextareaId != null) {
+                output.CopyHtmlAttribute("textarea-id", context);
+                setId = false;
+            }
+
+            if (Autofocus)
+            {
+                output.Attributes.SetAttribute("autofocus", "true");
+            }
+
+            if (Cols != null)
+            {
+                output.CopyHtmlAttribute("cols", context);
+            }
+
+            if (Disabled)
+            {
+                output.Attributes.SetAttribute("disabled", "true");
+            }
+
+            if (ErrorMessage != null)
+            {
+                output.CopyHtmlAttribute("error-message", context);
+            }
+
+            if (Form != null)
+            {
+                output.CopyHtmlAttribute("form", context);
+            }
+
+            if (HideLabel)
+            {
+                output.Attributes.SetAttribute("hide-label", "true");
+            }
+
+            if (HideLimit)
+            {
+                output.Attributes.SetAttribute("hide-limit", "true");
+            }
+
+            if (Hint != null)
+            {
+                output.CopyHtmlAttribute("hint", context);
+            }
+
+            if (MaxLength != null)
+            {
+                output.CopyHtmlAttribute("maxlength", context);
+            }
+
+            if (MinLength != null)
+            {
+                output.CopyHtmlAttribute("minlength", context);
+            }
+
+            if (Required)
+            {
+                output.Attributes.SetAttribute("required", "true");
+            }
+
+            if (Rows != null)
+            {
+                output.CopyHtmlAttribute("rows", context);
+            }
+
+            if (ValidateOn != null)
+            {
+                output.Attributes.SetAttribute("validate-on", ValidateOn.ToString());
+            }
+
+            if (Value != null)
+            {
+                output.CopyHtmlAttribute("value", context);
             }
 
             // Note null or empty For.Name is allowed because TemplateInfo.HtmlFieldPrefix may be sufficient.
@@ -70,7 +194,7 @@ namespace Gcds.Net.TagHelpers
                 htmlAttributes.Add("name", For.Name);
             }
             TagBuilder tagBuilder;
-            tagBuilder = Generator.GenerateTextArea(ViewContext, modelExplorer, For.Name, Rows, Cols, htmlAttributes);
+            tagBuilder = Generator.GenerateGcdsTextArea(ViewContext, modelExplorer, For.Name, Rows, Cols, htmlAttributes);
             if (tagBuilder != null)
             {
                 //if (tagBuilder.Attributes.TryGetValue("required", out _))

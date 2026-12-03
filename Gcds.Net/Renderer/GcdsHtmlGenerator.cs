@@ -711,7 +711,7 @@ namespace Gcds.Net.Renderer
             return tagBuilder;
         }
 
-        public TagBuilder GenerateTextArea(ViewContext viewContext, ModelExplorer modelExplorer, string expression, int rows, int columns, object htmlAttributes)
+        public TagBuilder GenerateGcdsTextArea(ViewContext viewContext, ModelExplorer modelExplorer, string expression, int? rows, int? columns, object htmlAttributes)
         {
             ArgumentNullException.ThrowIfNull(viewContext);
 
@@ -758,14 +758,14 @@ namespace Gcds.Net.Renderer
             tagBuilder.MergeAttributes(htmlAttributeDictionary!, replaceExisting: true);
             if (rows > 0)
             {
-                tagBuilder.MergeAttribute("rows", rows.ToString(CultureInfo.InvariantCulture), replaceExisting: true);
+                tagBuilder.MergeAttribute("rows", rows.ToString(), replaceExisting: true);
             }
 
             if (columns > 0)
             {
                 tagBuilder.MergeAttribute(
                     "cols",
-                    columns.ToString(CultureInfo.InvariantCulture),
+                    columns.ToString(),
                     replaceExisting: true);
             }
 
