@@ -8,7 +8,6 @@ namespace WebAppMvc.Models
         [Display(Name = "FavouriteSeason")]
         public string? FavouriteSeason { get; set; }
 
-        [Required]
         [Display(Name = "LeastFavouriteSeason")]
         public string? LeastFavouriteSeason { get; set; }
 
