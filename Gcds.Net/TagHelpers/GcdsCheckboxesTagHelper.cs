@@ -33,7 +33,40 @@ namespace Gcds.Net.TagHelpers
 
         [HtmlAttributeName(ItemsAttributeName)]
         public required IEnumerable<ICheckboxRadioItemModel> Items { get; set; }
-        
+
+        [HtmlAttributeName("autofocus")]
+        public bool Autofocus { get; set; } = false;
+
+        [HtmlAttributeName("disabled")]
+        public bool Disabled { get; set; } = false;
+
+        [HtmlAttributeName("error-message")]
+        public string? ErrorMessage { get; set; }
+
+        [HtmlAttributeName("form")]
+        public string? Form { get; set; }
+
+        [HtmlAttributeName("hide-label")]
+        public bool HideLabel { get; set; } = false;
+
+        [HtmlAttributeName("hide-legend")]
+        public bool HideLegend { get; set; } = false;
+
+        [HtmlAttributeName("hint")]
+        public string? Hint { get; set; }
+
+        [HtmlAttributeName("legend")]
+        public string? Legend { get; set; }
+
+        [HtmlAttributeName("required")]
+        public bool Required { get; set; } = false;
+
+        [HtmlAttributeName("validate-on")]
+        public ValidateOn? ValidateOn { get; set; }
+
+        [HtmlAttributeName("value")]
+        public string? Value { get; set; }
+
         protected IGcdsHtmlGenerator Generator { get; } = generator;
 
         public override void Init(TagHelperContext context)
@@ -67,6 +100,61 @@ namespace Gcds.Net.TagHelpers
                 output.Attributes.SetAttribute("options", JsonSerializer.Serialize(Items, _jsonSerializerOptions));
             }
 
+            if (Autofocus)
+            {
+                output.CopyHtmlAttribute("autofocus", context);
+            }
+
+            if (Disabled)
+            {
+                output.Attributes.SetAttribute("disabled", "true");
+            }
+
+            if (ErrorMessage != null)
+            {
+                output.CopyHtmlAttribute("error-message", context);
+            }
+
+            if (Form != null)
+            {
+                output.CopyHtmlAttribute("form", context);
+            }
+
+            if (HideLabel)
+            {
+                output.CopyHtmlAttribute("hide-label", context);
+            }
+
+            if (HideLegend)
+            {
+                output.CopyHtmlAttribute("hide-legend", context);
+            }
+
+            if (Hint != null)
+            {
+                output.CopyHtmlAttribute("hint", context);
+            }
+
+            if (Legend != null)
+            {
+                output.CopyHtmlAttribute("legend", context);
+            }
+
+            if (Required)
+            {
+                output.CopyHtmlAttribute("required", context);
+            }
+
+            if (ValidateOn != null)
+            {
+                output.Attributes.SetAttribute("validate-on", ValidateOn.ToString());
+            }
+
+            if (Value != null)
+            {
+                output.CopyHtmlAttribute("value", context);
+            }
+
             if (Name != null)
             {
                 output.CopyHtmlAttribute(nameof(Name), context);
@@ -85,7 +173,7 @@ namespace Gcds.Net.TagHelpers
                 htmlAttributes.Add("name", Name);
             }
 
-            var tagBuilder = Generator.GenerateCheckboxes(ViewContext, For.ModelExplorer, For.Name, htmlAttributes);
+            var tagBuilder = Generator.GenerateGcdsCheckboxes(ViewContext, For.ModelExplorer, For.Name, htmlAttributes);
             if (tagBuilder != null)
             {
                 output.MergeAttributes(tagBuilder);
@@ -107,7 +195,7 @@ namespace Gcds.Net.TagHelpers
                 {
                     if (entry.ValidationState == ModelValidationState.Invalid)
                     {
-                        output.Attributes.Add("error-message", entry.Errors[0].ErrorMessage);
+                        output.Attributes.SetAttribute("error-message", entry.Errors[0].ErrorMessage);
                     }
                 }
             }

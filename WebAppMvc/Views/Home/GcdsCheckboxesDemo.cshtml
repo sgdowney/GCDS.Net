@@ -14,9 +14,9 @@
         new CheckboxRadioItemModel { Id = "Summer", Label = localizer["SummerLabel"].Value, Hint = localizer["SummerHint"].Value, Value="Summer"},
         new CheckboxRadioItemModel { Id = "Fall", Label = localizer["FallLabel"].Value, Hint = localizer["FallHint"].Value, Value = "Fall"}];
         }
-        <gcds-checkboxes gcds-for="FavouriteSeasons" options="@seasonRadioItems"></gcds-checkboxes>
-        <gcds-checkboxes gcds-for="LeastFavouriteSeasons" options="@seasonRadioItems"></gcds-checkboxes>
-        <gcds-checkboxes gcds-for="FavouriteSeasonsPreselected" options="@seasonRadioItems"></gcds-checkboxes>
+        <gcds-checkboxes gcds-for="FavouriteSeasons" options="@seasonRadioItems" error-message="This is a message."></gcds-checkboxes>
+        <gcds-checkboxes gcds-for="LeastFavouriteSeasons" options="@seasonRadioItems" disabled="true"></gcds-checkboxes>
+        <gcds-checkboxes gcds-for="FavouriteSeasonsPreselected" options="@seasonRadioItems" form="inputForm"></gcds-checkboxes>
         <gcds-checkboxes gcds-for="LeastFavouriteSeasonsPreselected" options="@seasonRadioItems"></gcds-checkboxes>
         <gcds-button button-id="submitButton" value="Continue" type="submit">
             @localizer["ContinueButtonLabel"]

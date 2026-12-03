@@ -6,8 +6,8 @@ namespace Gcds.Net.Renderer
 {
     public interface IGcdsHtmlGenerator //: IHtmlGenerator
     {
-        TagBuilder GenerateCheckboxes(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object htmlAttributes);
-        TagBuilder GenerateRadios(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object htmlAttributes);
+        TagBuilder GenerateGcdsCheckboxes(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object htmlAttributes);
+        TagBuilder GenerateGcdsRadios(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object htmlAttributes);
         TagBuilder GenerateGcdsPassword(ViewContext viewContext, ModelExplorer modelExplorer, string expression, bool setId, object htmlAttributes);
         TagBuilder GenerateGcdsSelect(ViewContext viewContext, ModelExplorer modelExplorer, string? optionLabel, string expression, IEnumerable<SelectListItem> selectList, ICollection<string>? currentValues, object htmlAttributes, bool setId);
         TagBuilder GenerateGcdsTextBox(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object value, bool setId, TagHelpers.InputType inputType, object htmlAttributes);

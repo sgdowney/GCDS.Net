@@ -218,7 +218,7 @@ namespace Gcds.Net.Renderer
             return tagBuilder;
         }
 
-        public TagBuilder GenerateCheckboxes(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object htmlAttributes)
+        public TagBuilder GenerateGcdsCheckboxes(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object htmlAttributes)
         {
             ArgumentNullException.ThrowIfNull(viewContext);
 
@@ -261,7 +261,7 @@ namespace Gcds.Net.Renderer
 
         }
 
-        public TagBuilder GenerateRadios(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object htmlAttributes)
+        public TagBuilder GenerateGcdsRadios(ViewContext viewContext, ModelExplorer modelExplorer, string expression, object htmlAttributes)
         {
             ArgumentNullException.ThrowIfNull(viewContext);
 
@@ -303,39 +303,6 @@ namespace Gcds.Net.Renderer
             return tagBuilder;
 
         }
-
-
-        //private static IEnumerable<SelectListItem> GetSelectListItems(ViewContext viewContext, string expression)
-        //{
-        //    ArgumentNullException.ThrowIfNull(viewContext);
-
-        //    // Method is called only if user did not pass a select list in. They must provide select list items in the
-        //    // ViewData dictionary and definitely not as the Model. (Even if the Model datatype were correct, a
-        //    // <select> element generated for a collection of SelectListItems would be useless.)
-        //    var value = viewContext.ViewData.Eval(expression);
-
-        //    // First check whether above evaluation was successful and did not match ViewData.Model.
-        //    if (value == null || value == viewContext.ViewData.Model)
-        //    {
-        //        throw new InvalidOperationException(ResourceFormat.FormatHtmlHelper_MissingSelectData(
-        //            $"IEnumerable<{nameof(SelectListItem)}>",
-        //            expression));
-        //        //throw new InvalidOperationException("Missing Select data.");
-        //    }
-
-        //    // Second check the Eval() call returned a collection of SelectListItems.
-        //    if (value is not IEnumerable<SelectListItem> selectList)
-        //    {
-        //        throw new InvalidOperationException(ResourceFormat.FormatHtmlHelper_WrongSelectDataType(
-        //            expression,
-        //            value.GetType().FullName,
-        //            $"IEnumerable<{nameof(SelectListItem)}>"));
-        //        //throw new InvalidOperationException("Wrong Select data type.");
-        //    }
-
-        //    return selectList;
-        //}
-
 
 
         // Only need a dictionary if htmlAttributes is non-null. TagBuilder.MergeAttributes() is fine with null.
@@ -417,39 +384,6 @@ namespace Gcds.Net.Renderer
             return resolvedLabelText;
         }
 
-
-        //private bool ShouldUseInvariantFormattingForInputType(string inputType, Html5DateRenderingMode dateRenderingMode)
-        //{
-        //    if (_formInputRenderMode == FormInputRenderMode.DetectCultureFromInputType)
-        //    {
-        //        var isNumberInput =
-        //            string.Equals(inputType, "number", StringComparison.OrdinalIgnoreCase) ||
-        //            string.Equals(inputType, "range", StringComparison.OrdinalIgnoreCase);
-
-        //        if (isNumberInput)
-        //        {
-        //            return true;
-        //        }
-
-        //        if (dateRenderingMode != Html5DateRenderingMode.CurrentCulture)
-        //        {
-        //            var isDateInput =
-        //                string.Equals(inputType, "date", StringComparison.OrdinalIgnoreCase) ||
-        //                string.Equals(inputType, "datetime-local", StringComparison.OrdinalIgnoreCase) ||
-        //                string.Equals(inputType, "month", StringComparison.OrdinalIgnoreCase) ||
-        //                string.Equals(inputType, "time", StringComparison.OrdinalIgnoreCase) ||
-        //                string.Equals(inputType, "week", StringComparison.OrdinalIgnoreCase);
-
-        //            if (isDateInput)
-        //            {
-        //                return true;
-        //            }
-        //        }
-        //    }
-
-        //    return false;
-        //}
-
         private static string FormatValue(object? value, IFormatProvider formatProvider)
         {
             if (value == null)
@@ -458,14 +392,6 @@ namespace Gcds.Net.Renderer
             }
 
             return Convert.ToString(value, formatProvider)!;
-            //if (string.IsNullOrEmpty(format))
-            //{
-            //    return Convert.ToString(value, formatProvider)!;
-            //}
-            //else
-            //{
-            //    return string.Format(formatProvider, format, value);
-            //}
 
         }
 
@@ -473,7 +399,6 @@ namespace Gcds.Net.Renderer
         {
             if (viewContext.ViewData.ModelState.TryGetValue(key, out var entry) && entry.RawValue != null)
             {
-                //return ModelBindingHelper.ConvertTo(entry.RawValue, destinationType, culture: null);
                 return ConvertTo(entry.RawValue, destinationType, culture: null);
             }
 
